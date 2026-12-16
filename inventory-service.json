@@ -1,0 +1,141 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Inventory Service",
+    "version": "1.0.0",
+    "description": "Demonstration data. Reads available stock and stores reservations in Inventory DB."
+  },
+  "paths": {
+    "/inventory/{productId}": {
+      "get": {
+        "operationId": "getInventory",
+        "summary": "Get available stock",
+        "description": "Reads the available quantity for a product from Inventory DB.",
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "prd-001"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "productId",
+                    "availableQuantity"
+                  ],
+                  "properties": {
+                    "productId": {
+                      "type": "string"
+                    },
+                    "availableQuantity": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "example": {
+                  "productId": "prd-001",
+                  "availableQuantity": 12
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Inventory record not found."
+          }
+        }
+      }
+    },
+    "/inventory/reservations": {
+      "post": {
+        "operationId": "reserveInventory",
+        "summary": "Reserve stock",
+        "description": "Checks and reserves the requested product quantity for an order in Inventory DB.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "orderId",
+                  "productId",
+                  "quantity"
+                ],
+                "properties": {
+                  "orderId": {
+                    "type": "string"
+                  },
+                  "productId": {
+                    "type": "string"
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "example": {
+                "orderId": "ord-001",
+                "productId": "prd-001",
+                "quantity": 2
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "reservationId",
+                    "orderId",
+                    "productId",
+                    "reservedQuantity"
+                  ],
+                  "properties": {
+                    "reservationId": {
+                      "type": "string"
+                    },
+                    "orderId": {
+                      "type": "string"
+                    },
+                    "productId": {
+                      "type": "string"
+                    },
+                    "reservedQuantity": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                },
+                "example": {
+                  "reservationId": "res-001",
+                  "orderId": "ord-001",
+                  "productId": "prd-001",
+                  "reservedQuantity": 2
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Insufficient stock."
+          }
+        }
+      }
+    }
+  }
+}
